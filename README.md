@@ -1,10 +1,18 @@
+# Wrist AI Evo 1.0.16
+
+Evo replaces the original Wrist AI with the Paper reading experience while preserving its application UUID and settings. The standalone Wrist AI Paper app is unchanged.
+
+This version includes a dedicated read-aloud view and recovery for missing audio chunks on supported watches. Temporary TTS diagnostic uploads are disabled. Anonymous activity reporting remains optional.
+
+## Historical Wrist AI documentation
+
 # Wrist AI
 
 > A flexible LLM client for Pebble smartwatches.
 
 **Wrist AI** lets you talk to any Large Language Model directly from your Pebble. Speak your question, and the response appears on your wrist. Your phone acts as a silent bridge — no server, no cloud relay, no extra apps.
 
-Works with OpenRouter (GPT, Claude, Gemini, Gemma, Llama, Qwen, and more) or your own custom API endpoint.
+Works with OpenRouter (GPT, Claude, Gemini, Gemma, Llama, Qwen, and more), AIHubMix, or your own custom API endpoint.
 
 ![Platforms](https://img.shields.io/badge/platform-Basalt%20%7C%20Chalk%20%7C%20Diorite%20%7C%20Emery%20%7C%20Flint-blue)
 ![License](https://img.shields.io/badge/license-CC%20BY--NC%204.0-green)
@@ -14,8 +22,10 @@ Works with OpenRouter (GPT, Claude, Gemini, Gemma, Llama, Qwen, and more) or you
 ## Features
 
 - **Voice Input** — Uses Pebble's built-in dictation. Press SELECT to speak, or optionally start listening automatically when Wrist AI opens.
+- **Touch Navigation (Emery; Flint compile-compatible)** — Every page is full-screen, including Home, dictation review, Menu, Settings, Models, ToDo & Notes, Archive, Item Actions, Controls and Volume. Home fills the display with its theme; there are no inset page cards or black borders. Replies retain a full-width white reading page with arrow-safe text gutters. A recognized horizontal swipe triggers a consistent 190ms fixed-speed transition to Menu on the right or ToDo & Notes on the left; pages never track raw finger displacement. Header chevrons and edge swipes return to the originating Home or reply, and the Home gesture hints stay visible. Double-tap Home or a reply to speak, drag replies and lists vertically, and tap rows directly. Every physical-button control remains available. Flint hardware verification is pending.
 - **Multi-Model Switching** — Configure up to 5 models and switch between them directly from your watch. No need to open settings.
 - **Multi-Conversation** — Manage up to 20 concurrent chats. The LLM auto-generates a smart title for each conversation. Switch between them from the watch menu with full context preserved.
+- **AIHubMix Support** — Select AIHubMix in Config and use any model ID from its OpenAI-compatible gateway with a standard AIHubMix key.
 - **Custom API Support** — Use OpenRouter out of the box, or point the app to your own backend / local model server with a custom API URL.
 - **Conversation Export** — Export any conversation as a structured JSON file (with messages, timestamps, and model info) from the config page.
 - **Font Size & Bold** — Choose from three text sizes (Normal / Large / Extra Large) and toggle bold text for better readability on your wrist.
@@ -31,7 +41,7 @@ Works with OpenRouter (GPT, Claude, Gemini, Gemma, Llama, Qwen, and more) or you
 - **Location Context** — Optionally include your approximate GPS location (reverse-geocoded to city name) in the AI's context. Off by default. *Beta.*
 - **Web Search** — Optionally let models search the web for up-to-date information (OpenRouter only, on by default). Links and source URLs are removed from watch replies and TTS. *Beta.*
 - **Cross-Platform** — Supports all Pebble hardware including Pebble Time Round (Chalk) with fully optimized centered layouts.
-- **Serverless & Private** — Your phone talks directly to the configured AI, TTS, and optional Todoist APIs. Conversations and integration mappings are stored locally in the Pebble companion app. No Wrist AI backend is required.
+- **Serverless & Private** — Your phone talks directly to the configured AI, TTS, and optional Todoist APIs. Conversations and integration mappings are stored locally in the Pebble companion app. No Wrist AI backend is required for chat. An optional anonymous daily activity ping can be disabled in Config → Privacy.
 - **Organized Config Page** — Warm orange-and-purple settings cards group connection, AI behavior, watch experience, health/planning, TTS, conversations, and destructive actions.
 
 ---
@@ -78,16 +88,37 @@ Works with OpenRouter (GPT, Claude, Gemini, Gemma, Llama, Qwen, and more) or you
 | **DOWN** (long) | Idle | Send a random "Surprise Me" prompt (can be disabled in settings) |
 | **DOWN** (long) | Response (Emery/Flint) | Read the current reply aloud |
 
+## Touch Controls
+
+Available when TouchService is enabled on Emery. Flint is included as
+compile-compatible pending physical-watch verification:
+
+| Gesture | State | Action |
+|---------|-------|--------|
+| **Double-tap Wi or reply** | Home or reply | Start voice dictation / continue chat |
+| **Swipe left** | Home or reply | Open Menu |
+| **Swipe right** | Home or reply | Open ToDo & Notes |
+| **Swipe right** | Menu page | Return to Home or the originating reply |
+| **Swipe left** | ToDo & Notes page | Return to Home or the originating reply |
+| **Tap a header chevron** | Full-screen menu | Return to the previous page |
+| **Edge-swipe right** | Other secondary page | Return to the previous page |
+| **Drag vertically** | Reply, review, menu, or list | Scroll directly with bounded inertia |
+| **Tap a row** | Menu or list | Open or execute the row |
+| **Tap Re-record / Send** | Dictation review | Repeat dictation or send |
+| **Tap TTS / STOP** | Reply | Start or stop speech |
+
 ### Chat List Menu
 
-Accessible via the UP button:
+Accessible via UP or a left swipe from Home:
 
-- **Row 0: Current Model** — tap to open the model select sub-menu
-- **Row 1: Controls** — opens the built-in short/long-press reference
-- **Row 2: ToDo & Notes** — opens active items and the separate Archive entrance
-- **Row 3: Web Search** — toggle web search on or off
-- **Row 4: Volume** (Emery/Flint) — choose TTS playback volume from 10% to 100%
-- **Row 4+ (without speaker) / Row 5+ (Emery/Flint): Chat History** — select a previous conversation to resume with full context
+- **New Conversation** — starts a clean conversation
+- **Current Model** — opens the model select sub-menu
+- **Settings** — contains Web Search, Volume (Emery/Flint), and Controls
+- **Surprise Me** — shown when enabled in Config
+- **Chat History** — resumes a previous conversation with full context
+
+ToDo & Notes is intentionally separate from Menu: swipe right from Home or
+press DOWN to open it directly.
 
 ### Model Select
 
@@ -115,6 +146,38 @@ The watch communicates with the phone over Bluetooth using Pebble's AppMessage p
 
 ## Version History
 
+### v1.6.1
+- **Reply chunk fix** — Long Emery replies no longer clip whole render segments: the segment budget grows to 16, splits stay near the 192-byte target, every segment reserves its final glyph baseline, and the single-layer fallback now uses its measured height instead of a fixed 2,000px frame.
+- **Full-screen pages** — Home, dictation review and all menus use the whole display. The fixed-speed horizontal transitions and edge/swipe back gestures remain, as do the always-visible Home gesture hints.
+- **Notes display reliability** — English titles retain the letter `n`; line breaks and pipe characters cannot split snapshot records. Chinese titles truncate on UTF-8 boundaries. Notes and Archive refresh independently after snapshots arrive during Item Actions.
+- **AIHubMix provider** — Config now offers OpenRouter, AIHubMix and Custom API modes. AIHubMix uses `https://aihubmix.com/v1/chat/completions` with Bearer authentication and supports an optional build-time APP-Code header.
+- **Anonymous active-user count** — An optional daily heartbeat records only a random install ID, app version and watch platform. Chat, prompts, health, location, keys and account identity are never sent. Users can disable it in Config → Privacy. See `analytics/README.md` for the self-hosted Cloudflare Worker.
+
+### v1.6.0
+- **Spatial touch UI** — Home, Menu and ToDo & Notes use floating rounded cards with direction-correct fixed-speed transitions; replies use a wider dedicated reading page with compact navigation chevrons outside the text area.
+- **Complete touch workflow** — Emery supports Home shortcuts, edge-back navigation, direct list scrolling and row selection, reply/review scrolling, visible review actions, and touch TTS controls. Flint is compile-compatible pending hardware verification.
+- **Discoverable controls** — The first three touch-enabled launches show compact gesture hints, while the on-watch Controls page keeps the full reference.
+- **Button-safe compatibility** — Basalt, Chalk, and Diorite retain their existing behavior, and every physical-button path remains available on touch watches.
+
+### v1.5.4
+- **Multi-event Timeline reliability** — Explicit voice requests containing several clock-based events preserve every event and accept clock-only times as the next local occurrence.
+- **Mixed object commands** — One sentence can independently create untimed ToDo/Note objects and dated Timeline events without dropping or merging either type.
+- **Dictation-safe ToDo & Notes** — Common speech-to-text variants such as `代办` and explicitly spoken titles use a validated local recovery path.
+- **Faster responses** — Short watch replies use bounded output and avoid extended Gemma reasoning; high-confidence structured commands skip unnecessary planner calls.
+- **Faster TTS startup** — Playback begins when the first sentence is ready and uses a shorter initial watch buffer.
+
+### v1.5.2
+- **Reliability audit fixes** — Strengthens natural-language routing for ToDo & Notes, Memory and Timeline in both English and Chinese.
+- **English safety** — English requests are guarded against Chinese visible replies, stored item titles, Timeline Pin fields and Memory values.
+- **Pebble Health sleep fix** — Latest sleep analysis now prefers exact sleep intervals when Pebble aggregate totals disagree with the Health UI.
+- **All-day Timeline fix** — Date-only all-day events stay visible through the day while Notes and Todoist keep date-only semantics.
+- **Timeline-linked Note updates** — Editing an open Timeline-linked item now refreshes the local Pin/map when safe.
+- **Memory fallback** — Local fallback now handles English month-name birth dates and simple English/Chinese preference facts if the model misses the hidden memory command.
+
+Current implementation handoff and the v1.5.2 audit baseline are in
+[`CODEX_HANDOFF.md`](CODEX_HANDOFF.md) and
+[`V1.5.0_FULL_AUDIT_REPORT.md`](V1.5.0_FULL_AUDIT_REPORT.md).
+
 ### v1.5.0
 - **ToDo & Notes** — DOWN opens active items plus a compact Archive entrance. Items can be completed, reopened, deleted, or returned to their originating conversation; the latest 50 completions are retained.
 - **Timeline-linked ToDo & Notes** — Actionable Timeline requests can create one linked TODO without duplicating the event. Ordinary appointments are stored as Event items and projected to Timeline.
@@ -135,7 +198,7 @@ The watch communicates with the phone over Bluetooth using Pebble's AppMessage p
 - **Unified Theme Headers** — Settings, ToDo & Notes, item actions, Dictation review, and replies use compact bold headers colored from the Home theme instead of decorative stripes.
 - **Reliable Direct TODO Creation** — Explicit named requests have a deterministic fallback when the model omits the hidden Note control block.
 
-Release-ready App Store copy and the 720×320 banner are stored in
+v1.5.0-era App Store copy and the 720×320 banner are stored in
 [`store-assets`](store-assets/). The full bilingual change list is in
 [`V1.5.0_RELEASE_NOTES.md`](V1.5.0_RELEASE_NOTES.md).
 

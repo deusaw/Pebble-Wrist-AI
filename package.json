@@ -1,7 +1,7 @@
 {
   "name": "pebble-wrist-ai",
   "author": "deusaw",
-  "version": "1.5.0",
+  "version": "1.0.16",
   "keywords": [
     "pebble-app"
   ],
@@ -10,7 +10,7 @@
     "opencc-js": "^1.3.2"
   },
   "pebble": {
-    "displayName": "Wrist AI",
+    "displayName": "Wrist AI Evo",
     "uuid": "1c4a7728-ee62-431f-a941-e40fafab98af",
     "sdkVersion": "3",
     "enableMultiJS": false,
@@ -71,7 +71,16 @@
       "THEME_COLOR",
       "SYNC_STATUS",
       "SYNC_WAKEUP",
-      "CONTROLS_VISIBLE"
+      "CONTROLS_VISIBLE",
+      "HISTORY_TURN",
+      "HISTORY_TURN_RESULT",
+      "NOTE_READING",
+      "NOTE_ACTION_RESULT",
+      "TTS_DIAGNOSTICS",
+      "TTS_STREAM_ID",
+      "TTS_OFFSET",
+      "CHAT_TITLE",
+      "TTS_FEEDBACK"
     ],
     "resources": {
       "media": [
